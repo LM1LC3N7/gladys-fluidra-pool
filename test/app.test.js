@@ -692,6 +692,70 @@ test('the option is checked again right before sending', async (t) => {
   assert.deepEqual(server.writes(), []);
 });
 
+test('option turned off during the read: a pump start is not sent', async (t) => {
+  const { gladys, server, app } = await setup(t, { config: ALLOW });
+  server.set(IDS.pump, 9, 0);
+  server.queue.push({
+    match: to.bulk(IDS.pump),
+    before: () => {
+      app.config.allowCommands = false;
+    },
+  });
+  const ack = await set(gladys, IDS.pump, 'speed', 'high');
+  assert.equal(ack.success, false);
+  assert.deepEqual(server.writes(), []);
+});
+
+test('option turned off during the read: a speed on a running pump is not sent', async (t) => {
+  const { gladys, server, app } = await setup(t, { config: ALLOW });
+  server.set(IDS.pump, 9, 1);
+  server.set(IDS.pump, 10, 0);
+  server.set(IDS.pump, 11, 0);
+  server.queue.push({
+    match: to.bulk(IDS.pump),
+    before: () => {
+      app.config.allowCommands = false;
+    },
+  });
+  const ack = await set(gladys, IDS.pump, 'speed', 'high');
+  assert.equal(ack.success, false);
+  assert.deepEqual(server.writes(), []);
+});
+
+test('option turned off after the start: the speed (second write) is not sent', async (t) => {
+  const { gladys, server, app } = await setup(t, { config: ALLOW });
+  server.set(IDS.pump, 9, 0);
+  server.queue.push({
+    match: (r) => to.write(r) && r.path.endsWith('/9'),
+    before: () => {
+      app.config.allowCommands = false;
+    },
+  });
+  const ack = await set(gladys, IDS.pump, 'speed', 'high');
+  assert.equal(ack.success, false);
+  assert.deepEqual(server.writes(), [{ id: IDS.pump, component: 9, desiredValue: 1 }]);
+});
+
+test('the pump stop and the light off go during a 403 pause; the starts do not', async (t) => {
+  const { gladys, server, app } = await setup(t, { config: ALLOW });
+  app.pauseKind = 'forbidden';
+  app.pausedUntil = app.now() + 30 * MINUTE;
+  assert.equal(app.hardPaused, true);
+  server.set(IDS.pump, 9, 0);
+  assert.equal((await set(gladys, IDS.pump, 'speed', 'high')).success, false);
+  assert.deepEqual(server.writes(), []);
+  server.set(IDS.pump, 9, 1);
+  const stop = await set(gladys, IDS.pump, 'speed', 'off');
+  assert.equal(stop.success, true, stop.error);
+  assert.deepEqual(server.writes(), [{ id: IDS.pump, component: 9, desiredValue: 0 }]);
+  server.set(IDS.light, 11, '0');
+  assert.equal((await set(gladys, IDS.light, 'light', 1)).success, false);
+  server.set(IDS.light, 11, '1');
+  const off = await set(gladys, IDS.light, 'light', 0);
+  assert.equal(off.success, true, off.error);
+  assert.equal(server.writes().length, 2);
+});
+
 test('a command that cannot be sent within 3.5 s is refused, nothing sent', async (t) => {
   const { gladys, server } = await setup(t, { config: ALLOW });
   server.queue.push({ match: to.bulk(IDS.light), before: () => t.mock.timers.tick(3_600) });

@@ -179,16 +179,16 @@ up to date at the end of every milestone.
   on (foXaCe's stop does not check it; the schedule may start the pump
   again). Starting the pump and changing its speed stay behind the option.
   The docs say the stop also cuts the water flow to the chlorinator and the
-  heat pump. The Victoria has a stop in the API (foXaCe `pause_pump`, c15 =
-  1. but is read only here: nothing changes for it (a Victoria stop button is
-     for milestone 3, after a real unit).
-     Pump speed is a `text/select` (off, low, medium, high, auto shown only);
-     the light is `light/binary` as the brief asks for a switch (a pool light
-     turned on or off by an "everything on/off" is harmless; the pump is never a
-     switch, so no "everything off" stops the filtration); the setpoint is a
-     `thermostat/target-temperature` without any thermostat mode feature.
-- **Pump**: refused while the auto mode (c10) is on (the schedule would fight
-  Gladys); "off" = c9 0; a level on a running pump = c11; a level on a
+  heat pump. The Victoria has a stop in the API (foXaCe `pause_pump`, c15
+  set to 1) but is read only here: nothing changes for it (a Victoria stop button is
+  for milestone 3, after a real unit).
+  Pump speed is a `text/select` (off, low, medium, high, auto shown only);
+  the light is `light/binary` as the brief asks for a switch (a pool light
+  turned on or off by an "everything on/off" is harmless; the pump is never a
+  switch, so no "everything off" stops the filtration); the setpoint is a
+  `thermostat/target-temperature` without any thermostat mode feature.
+- **Pump**: "off" = c9 0, protective, sent also while the auto mode (c10) is
+  on; a level is refused in auto mode (the schedule would fight Gladys); a level on a running pump = c11; a level on a
   stopped pump = c9 1 then c11 within the same deadline; if the second write
   fails, the message says the pump was started and what became of the speed.
   Victoria pumps (schedule-driven) are read only.

@@ -75,8 +75,9 @@ Gladys ⇄ SDK ⇄ src/handlers.js ⇄ src/app.js (FluidraApp) ⇄ src/client.js
   option checked again right before sending, one at a time per device, every
   request sent by 3.4 s after the arrival and answered by 4.6 s; a write
   without an answer is "sent, without confirmation", then read again after 5,
-  20 and 60 s. Pump: off = c9 0, protective (also in automatic mode); a level refused in automatic mode, = c11, a
-  level on a stopped pump = c9 1 then c11. Light: c11 `"1"`/`"0"`. Setpoint:
+  20 and 60 s. Pump: off = c9 0, protective, also in
+  automatic mode; a level is refused in automatic mode, = c11 on a running
+  pump, c9 1 then c11 on a stopped one. Light: c11 `"1"`/`"0"`. Setpoint:
   ×10 on the profile's register, 35 °C at most.
 
 ## Development
