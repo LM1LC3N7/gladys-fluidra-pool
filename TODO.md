@@ -39,7 +39,7 @@ up to date at the end of every milestone.
       (generic pumps, PX50/Pro Elyo/Z950iQ heat pumps, tecnoS3, dosing pumps
       read only, Command Connect cabinet), heat pump on/off and mode commands
       (behind the option, with a no-flow check), light brightness, the
-      Victoria quick functions, the realtime WebSocket channel (opt-in).
+      Victoria quick functions and stop (c15, protective), the realtime WebSocket channel (opt-in).
 - [ ] **Milestone 4 — first release**: Docker image build check, Release
       workflow, topic, GHCR package public.
 
@@ -172,15 +172,21 @@ up to date at the end of every milestone.
   blocked"): `isProtective` in `src/app.js`, sent without the option, during
   a 429/403 pause, while the account is stopped and without a fresh read, as
   long as the token lasts until the answer (no sign-in with refused
-  credentials). **The pump stop stays behind the option**: stopping the
-  filtration also cuts the water flow to the chlorinator and the heat pump,
-  so the running pump is the safe state of a pool and the stop is not a
-  protective command here; pending Louis's confirmation.
-  Pump speed is a `text/select` (off, low, medium, high, auto shown only);
-  the light is `light/binary` as the brief asks for a switch (a pool light
-  turned on or off by an "everything on/off" is harmless; the pump is never a
-  switch, so no "everything off" stops the filtration); the setpoint is a
-  `thermostat/target-temperature` without any thermostat mode feature.
+  credentials). **And the E30iQ pump stop** (decision of Louis, 2026-12-02:
+  stopping the pump is allowed without the option when the maker allows it,
+  like every stop): the API has it (foXaCe `stop_pump`, c9 = 0), so it is
+  protective like the light off, and sent even while the automatic mode is
+  on (foXaCe's stop does not check it; the schedule may start the pump
+  again). Starting the pump and changing its speed stay behind the option.
+  The docs say the stop also cuts the water flow to the chlorinator and the
+  heat pump. The Victoria has a stop in the API (foXaCe `pause_pump`, c15 =
+  1. but is read only here: nothing changes for it (a Victoria stop button is
+     for milestone 3, after a real unit).
+     Pump speed is a `text/select` (off, low, medium, high, auto shown only);
+     the light is `light/binary` as the brief asks for a switch (a pool light
+     turned on or off by an "everything on/off" is harmless; the pump is never a
+     switch, so no "everything off" stops the filtration); the setpoint is a
+     `thermostat/target-temperature` without any thermostat mode feature.
 - **Pump**: refused while the auto mode (c10) is on (the schedule would fight
   Gladys); "off" = c9 0; a level on a running pump = c11; a level on a
   stopped pump = c9 1 then c11 within the same deadline; if the second write

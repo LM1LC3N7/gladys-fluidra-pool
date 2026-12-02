@@ -447,12 +447,93 @@ test('commands are off by default: refused, nothing read nor sent', async (t) =>
   }
   assert.equal(server.api().length, before);
   assert.deepEqual(server.writes(), []);
-  // The pump stop stays behind the option (TODO.md "Decisions"): the running
-  // pump is the safe state of a pool.
+  // Starting the pump is never allowed without the option, whatever the level.
+  server.set(IDS.pump, 9, 0);
+  for (const level of ['low', 'medium', 'high']) {
+    const start = await set(gladys, IDS.pump, 'speed', level);
+    assert.equal(start.success, false, level);
+    assert.match(start.error, /désactivées/);
+  }
+  assert.deepEqual(server.writes(), []);
+});
+
+test('the pump stop never needs the option: a fresh read, then c9 0 (decision of Louis, 2026-12-02)', async (t) => {
+  const { gladys, server } = await setup(t);
+  const before = server.api().length;
+  const stop = await set(gladys, IDS.pump, 'speed', 'off');
+  assert.equal(stop.success, true, stop.error);
+  assert.equal(server.api().length, before + 2, 'one read, one write');
+  assert.deepEqual(server.writes(), [{ id: IDS.pump, component: 9, desiredValue: 0 }]);
+  // Already stopped: nothing sent. A start or a level: still refused.
+  server.set(IDS.pump, 9, 0);
+  assert.equal((await set(gladys, IDS.pump, 'speed', 'off')).success, true);
+  assert.equal(server.writes().length, 1);
+  const start = await set(gladys, IDS.pump, 'speed', 'low');
+  assert.equal(start.success, false);
+  assert.match(start.error, /désactivées/);
+  // While the schedule drives the pump, the stop still goes; a level does not.
+  server.set(IDS.pump, 9, 1);
+  server.set(IDS.pump, 10, 1);
+  assert.equal((await set(gladys, IDS.pump, 'speed', 'off')).success, true);
+  assert.deepEqual(
+    server.writes().map((w) => [w.component, w.desiredValue]),
+    [
+      [9, 0],
+      [9, 0],
+    ],
+  );
+  // A failed read never holds the stop back.
+  server.set(IDS.pump, 10, 0);
+  server.queue.push({ match: to.bulk(IDS.pump), status: 503, body: {} });
+  assert.equal((await set(gladys, IDS.pump, 'speed', 'off')).success, true);
+  assert.equal(server.writes().length, 3);
+});
+
+test('a pump stop whose read ends after the integration stopped is not sent', async (t) => {
+  const { gladys, server, app } = await setup(t);
+  server.queue.push({ match: to.bulk(IDS.pump), before: () => app.stop() });
   const stop = await set(gladys, IDS.pump, 'speed', 'off');
   assert.equal(stop.success, false);
-  assert.match(stop.error, /désactivées/);
   assert.deepEqual(server.writes(), []);
+});
+
+test('the pump stop goes during a 429 pause; the start does not', async (t) => {
+  const { gladys, server, app } = await setup(t, { config: ALLOW });
+  server.queue.push({ match: to.pools, status: 429, body: {}, headers: { 'retry-after': '900' } });
+  await app.tick();
+  assert.equal(app.hardPaused, true);
+  server.set(IDS.pump, 9, 0);
+  const start = await set(gladys, IDS.pump, 'speed', 'high');
+  assert.equal(start.success, false);
+  assert.match(start.error, /pause/);
+  assert.deepEqual(server.writes(), []);
+  server.set(IDS.pump, 9, 1);
+  const stop = await set(gladys, IDS.pump, 'speed', 'off');
+  assert.equal(stop.success, true, stop.error);
+  assert.deepEqual(server.writes(), [{ id: IDS.pump, component: 9, desiredValue: 0 }]);
+  // A token that cannot last until the answer: refused (no sign-in for a command).
+  app.client.tokens = { ...app.client.tokens, expiresAt: Date.now() + 2 * SECOND };
+  server.set(IDS.pump, 9, 1);
+  const late = await set(gladys, IDS.pump, 'speed', 'off');
+  assert.equal(late.success, false);
+  assert.match(late.error, /renouvellement/);
+  assert.equal(server.writes().length, 1);
+});
+
+test('the pump stop goes while the account is stopped (refused credentials); a level does not', async (t) => {
+  const { gladys, server, app } = await setup(t, { config: ALLOW });
+  server.password = 'another';
+  await app.client.token({ force: true, signIn: true }).catch(() => {});
+  app.client.tokens = { ...app.client.tokens, refreshToken: undefined };
+  server.queue.push({ match: to.pools, status: 401, body: {} });
+  await app.tick();
+  assert.ok(app.blocked, 'the account is stopped');
+  const level = await set(gladys, IDS.pump, 'speed', 'high');
+  assert.equal(level.success, false);
+  assert.match(level.error, /n'est pas connecté/);
+  const stop = await set(gladys, IDS.pump, 'speed', 'off');
+  assert.equal(stop.success, true, stop.error);
+  assert.deepEqual(server.writes(), [{ id: IDS.pump, component: 9, desiredValue: 0 }]);
 });
 
 test('the light off never needs the option: a fresh read, then "0" on component 11', async (t) => {

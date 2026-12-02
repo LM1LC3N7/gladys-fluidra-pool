@@ -72,8 +72,8 @@ désactivez-la dans l'application si elle est active.
 Les commandes sont **désactivées par défaut** : tout est affiché, rien n'est
 modifié. Activez **Autoriser les commandes depuis Gladys** pour permettre :
 
-- la **vitesse de la pompe** E30iQ (une liste : arrêt, lente, moyenne,
-  rapide). Choisir une vitesse sur une pompe arrêtée la démarre puis règle la
+- la **vitesse de la pompe** E30iQ (une liste : lente, moyenne, rapide).
+  Choisir une vitesse sur une pompe arrêtée la démarre puis règle la
   vitesse. Refusé quand la pompe suit sa programmation (mode automatique) :
   ce mode se règle dans l'application ;
 - allumer l'**éclairage** LumiPlus (l'**éteindre** n'a jamais besoin de
@@ -82,9 +82,16 @@ modifié. Activez **Autoriser les commandes depuis Gladys** pour permettre :
 - la **consigne de la pompe à chaleur**, dans la plage de son modèle et
   **35 °C au plus**, par pas de 1 °C (0,5 °C sur la Z650iQ).
 
-L'**arrêt de la pompe** reste derrière l'option : arrêter la filtration coupe
-aussi l'eau vers l'électrolyseur et la pompe à chaleur, la pompe en marche est
-donc l'état sûr d'une piscine (en attente de la confirmation de Louis).
+L'**arrêt de la pompe** E30iQ (« arrêt » dans la liste des vitesses) n'a
+jamais besoin de l'option, comme l'extinction de l'éclairage : il part même
+pendant une pause de l'API Fluidra, quand le compte est arrêté, quand
+l'appareil ne peut pas être relu avant et quand la pompe suit sa
+programmation (celle-ci peut la redémarrer plus tard), tant que la session est
+encore valide. Arrêter la filtration **coupe aussi l'eau vers l'électrolyseur
+et la pompe à chaleur** : ils ne produisent ni ne chauffent plus jusqu'au
+redémarrage de la pompe. Démarrer la pompe et changer sa vitesse restent
+derrière l'option. La pompe Victoria reste en lecture seule : l'intégration ne
+lui envoie rien, pas même un arrêt.
 
 **Aucune commande de dosage chimique** (pH, chlore, production de
 l'électrolyseur, boost) : un mauvais dosage met les baigneurs en danger, et
@@ -112,8 +119,9 @@ sans que rien ne change. Utilisez le compte du propriétaire pour les
 commandes.
 
 Activées, ces commandes peuvent être lancées par une scène ou un tableau de
-bord en votre absence : arrêter la filtration, par exemple, arrête aussi la
-circulation vers l'électrolyseur et la pompe à chaleur.
+bord en votre absence. L'arrêt de la pompe ne demande aucune option : une
+scène qui arrête la filtration arrête aussi la circulation vers
+l'électrolyseur et la pompe à chaleur.
 
 ## Mot de passe, jetons et vie privée
 

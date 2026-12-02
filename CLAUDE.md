@@ -57,12 +57,11 @@ test/                             node --test, the SDK's fake Gladys + a fake Fl
 
 ## Rules
 
-- **The light off is the only protective command** (`isProtective`,
-  src/app.js): never behind `allow_commands`, nor a 429/403 pause, nor a
-  blocked account, nor the fresh read; only a token valid for its span. The
-  pump stop stays behind the option (stopping the filtration also cuts the
-  chlorinator and the heat pump: the running pump is the safe state), pending
-  Louis's confirmation; see TODO.md "Decisions".
+- **The light off and the E30iQ pump stop are protective** (`isProtective`,
+  src/app.js; the pump stop by decision of Louis, 2026-12-02): never behind
+  `allow_commands`, nor a 429/403 pause, nor a blocked account, nor the fresh
+  read, nor the automatic mode; only a token valid for its span. Starting the
+  pump and its speed stay behind the option; the Victoria stays read only.
 - **Features follow the core model.** Every feature has a non-empty `name`, a
   numeric `min` and `max` (0/0 for text and buttons), boolean `read_only` and
   `has_feedback`: Gladys refuses it otherwise, and the SDK's fake Gladys

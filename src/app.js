@@ -5,7 +5,8 @@
 // states, the transport badges and the commands, under these rules:
 //
 // - the commands (pump speed, pool light, heat pump setpoint) are off until
-//   the user turns `allow_commands` on; no chemical dosing command at all;
+//   the user turns `allow_commands` on, except the stops (light off, pump
+//   stop), never blocked; no chemical dosing command at all;
 // - a command reads the device again (its components) just before acting,
 //   never decides on a state in memory, and is refused when that read fails
 //   or lacks the value; the option is checked again right before sending;
@@ -1135,14 +1136,16 @@ export class FluidraApp {
   }
 
   /**
-   * The light off is the only protective command of the pool (switching off
-   * is never blocked): it needs neither the option, nor a 429/403 pause to
-   * end, nor the account to be unblocked, nor the fresh read; only a token
-   * that lasts until its answer (no sign-in with refused credentials). The
-   * pump stop is not protective here (see TODO.md "Decisions").
+   * The protective commands of the pool (a stop is never blocked): the light
+   * off and the E30iQ pump stop (decision of Louis, 2026-12-02; the only pump
+   * with a speed command). They need neither the option, nor a 429/403 pause
+   * to end, nor the account to be unblocked, nor the fresh read, nor the
+   * automatic mode off; only a token that lasts until the answer (no sign-in
+   * with refused credentials). Starting the pump and its speed stay behind the
+   * option.
    */
   isProtective(role, value) {
-    return role === 'light' && value === GLADYS.OFF;
+    return (role === 'light' && value === GLADYS.OFF) || (role === 'speed' && value === 'off');
   }
 
   /** The checks every command shares, before its read. */
@@ -1219,14 +1222,26 @@ export class FluidraApp {
     try {
       fresh = await this.readFresh(id, profile, receivedAt);
     } catch (err) {
-      // In doubt, the light off goes (a failed read never holds it back).
+      // In doubt, a stop goes (a failed read never holds it back).
       if (!protective || (err.cause ?? err).kind === 'late') {
         throw err;
       }
-      this.logger.info(`Fluidra device ${short(id)}: light off sent without a fresh read`);
+      this.logger.info(
+        `Fluidra device ${short(id)}: ${role === 'speed' ? 'pump stop' : 'light off'} sent without a fresh read`,
+      );
     }
     if (this.remaining(receivedAt) <= 0) {
       throw this.refusal(T.denied.late);
+    }
+    if (protective && role === 'speed') {
+      // "off" = c9 0 (foXaCe stop_pump), even while the schedule drives the pump.
+      if (fresh?.values.running === 0) {
+        return;
+      }
+      this.checkBeforeSend(generation, { protective });
+      await this.send(id, 9, 0, receivedAt);
+      this.logger.info(`Fluidra device ${short(id)}: pump stop sent`);
+      return;
     }
     if (protective) {
       if (fresh?.values.light === value) {
@@ -1266,7 +1281,8 @@ export class FluidraApp {
 
   /**
    * The E30iQ speed: refused while the schedule drives the pump (auto mode);
-   * "off" writes c9 = 0; a speed on a running pump writes c11; a speed on a
+   * the stop ("off") is protective, sent by command(); a speed on a running
+   * pump writes c11; a speed on a
    * stopped pump writes c9 = 1 then c11 (foXaCe select/pump.py), the second
    * only within the deadline.
    */
@@ -1276,15 +1292,6 @@ export class FluidraApp {
     }
     if (values.auto === 1) {
       throw this.refusal(T.denied.pumpAuto);
-    }
-    if (speed === 'off') {
-      if (values.running === 0) {
-        return;
-      }
-      this.checkBeforeSend(generation);
-      await this.send(id, 9, 0, receivedAt);
-      this.logger.info(`Fluidra device ${short(id)}: pump stop sent`);
-      return;
     }
     const level = PUMP_LEVELS[speed];
     if (values.running === 1) {

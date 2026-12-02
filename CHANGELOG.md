@@ -10,6 +10,16 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- **Stopping the E30iQ pump** ("off" in its speed list) no longer needs
+  "Allow commands from Gladys", like turning the light off: it goes even
+  during a pause of the Fluidra API, while the account is stopped or while the
+  pump follows its schedule (as long as the session is valid). Stopping the
+  filtration also cuts the water flow to the chlorinator and the heat pump.
+  Starting the pump and changing its speed stay behind the option; the
+  Victoria pump stays read only.
+
 ## [0.1.3] - 2026-11-24
 
 ### Changed

@@ -65,8 +65,8 @@ the app if it is on.
 Commands are **off by default**: everything is shown, nothing is changed. Turn
 **Allow commands from Gladys** on to allow:
 
-- the **speed of the E30iQ pump** (a list: off, low, medium, high). Choosing
-  a speed on a stopped pump starts it, then sets the speed. Refused while the
+- the **speed of the E30iQ pump** (a list: low, medium, high). Choosing a
+  speed on a stopped pump starts it, then sets the speed. Refused while the
   pump follows its schedule (automatic mode): that mode is set in the app;
 - the LumiPlus **light** on (**off** never needs the option: it goes even
   during a pause of the Fluidra API or while the account is stopped, as long
@@ -74,9 +74,15 @@ Commands are **off by default**: everything is shown, nothing is changed. Turn
 - the **heat pump setpoint**, within the range of its model and **35 °C at
   most**, by steps of 1 °C (0.5 °C on the Z650iQ).
 
-The pump **stop** stays behind the option: stopping the filtration also cuts
-the water flow to the chlorinator and the heat pump, so the running pump is
-the safe state of a pool (pending Louis's confirmation).
+The **stop of the E30iQ pump** ("off" in the speed list) never needs the
+option, like the light off: it goes even during a pause of the Fluidra API,
+while the account is stopped, when the device cannot be read again first and
+while the pump follows its schedule (the schedule may start it again later),
+as long as the session is still valid. Stopping the filtration also **cuts
+the water flow to the chlorinator and the heat pump**: they stop producing
+or heating until the pump runs again. Starting the pump and changing its
+speed stay behind the option. The Victoria pump stays read only: the
+integration sends it nothing, not even a stop.
 
 **No chemical dosing command** (pH, chlorine, chlorinator production, boost):
 wrong dosing puts the bathers at risk, and the integration has never been
@@ -101,8 +107,8 @@ side: Fluidra may answer a command with a success while nothing changes. Use
 the owner's account for commands.
 
 Once allowed, a scene or a dashboard can send these commands while nobody is
-there: stopping the filtration, for one, also stops the water flow to the
-chlorinator and the heat pump.
+there. The pump stop needs no option at all: a scene that stops the filtration
+also stops the water flow to the chlorinator and the heat pump.
 
 ## Password, tokens and privacy
 

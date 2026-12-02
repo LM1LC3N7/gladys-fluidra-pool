@@ -5,8 +5,8 @@
 (the unofficial API of the Fluidra Pool app): chlorinators and water
 analysers (water temperature, pH, ORP, salinity, free chlorine, production),
 filtration pumps (running, speed), heat pumps (water temperature, setpoint,
-mode) and pool lights. The pump speed, the lights on and the heat pump setpoint
-stay read only until the user allows commands (the light off always goes); no
+mode) and pool lights. The pump start and speed, the lights on and the heat pump setpoint
+stay read only until the user allows commands (the light off and the pump stop always go); no
 chemical dosing command.
 Unofficial, not affiliated with Fluidra.
 
@@ -75,7 +75,7 @@ Gladys ⇄ SDK ⇄ src/handlers.js ⇄ src/app.js (FluidraApp) ⇄ src/client.js
   option checked again right before sending, one at a time per device, every
   request sent by 3.4 s after the arrival and answered by 4.6 s; a write
   without an answer is "sent, without confirmation", then read again after 5,
-  20 and 60 s. Pump: refused in automatic mode; off = c9 0, a level = c11, a
+  20 and 60 s. Pump: off = c9 0, protective (also in automatic mode); a level refused in automatic mode, = c11, a
   level on a stopped pump = c9 1 then c11. Light: c11 `"1"`/`"0"`. Setpoint:
   ×10 on the profile's register, 35 °C at most.
 
