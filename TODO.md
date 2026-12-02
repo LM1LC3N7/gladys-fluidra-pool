@@ -240,3 +240,7 @@ up to date at the end of every milestone.
 ## Next patch
 
 - Migration review minors: see `_lots/migration-reviews/w15-gladys-fluidra-pool-r2.md`.
+
+## Next patch
+
+- Review fluidra-pumpstop-r2 minor: badly wrapped lines in README.md:78 and TODO.md:183, 191.
