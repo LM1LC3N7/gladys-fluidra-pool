@@ -185,5 +185,4 @@ one.
   ported to JavaScript.
 - See `THIRD_PARTY_NOTICES.md`.
 
-Fluidra, AstralPool and Zodiac are trademarks of their owners; this project
-is not affiliated with Fluidra.
+Fluidra and its logo are trademarks of Fluidra S.A.; AstralPool and Zodiac are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by Fluidra S.A.

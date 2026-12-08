@@ -204,5 +204,4 @@ lectures encore prévues pour la précédente.
   sont portés en JavaScript.
 - Voir `THIRD_PARTY_NOTICES.md`.
 
-Fluidra, AstralPool et Zodiac sont des marques de leurs propriétaires ; ce
-projet est sans lien avec Fluidra.
+Fluidra et son logo sont des marques de Fluidra S.A. ; AstralPool et Zodiac sont des marques de leur titulaire. Cette intégration est non officielle, sans lien avec Fluidra S.A. ni approuvée par Fluidra S.A.

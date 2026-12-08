@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- Trademark notice for Fluidra completed (README, docs, third-party notices); no logo, the Fluidra legal notice reserves its trademarks
+
 ## [0.1.4] - 2026-12-02
 
 ### Security

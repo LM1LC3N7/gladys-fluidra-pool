@@ -236,6 +236,7 @@ up to date at the end of every milestone.
   reference: a public constant of the app, not a secret of the user.
 - **Demo files of the template** (devices, scenes, widgets, weather and their
   tests) removed.
+- 2026-12-08 — Logo: forbidden; https://www.fluidra.com/legal-notice/ section 4: the trademarks on the site belong to FLUIDRA and their use or reproduction is prohibited. Trademark notice completed. Holder read in the footer: Fluidra S.A.
 
 ## Next patch
 

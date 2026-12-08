@@ -114,5 +114,4 @@ the multi-arch image to GHCR and publishes the GitHub Release. The
 
 Apache-2.0 (see [LICENSE](LICENSE)); the ported logic is MIT
 (foXaCe/Fluidra-pool), see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Fluidra, AstralPool and Zodiac are trademarks of their owners; this project is
-not affiliated with Fluidra.
+Fluidra and its logo are trademarks of Fluidra S.A.; AstralPool and Zodiac are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by Fluidra S.A.
